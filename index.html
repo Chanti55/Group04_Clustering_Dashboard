@@ -6,7 +6,7 @@
 <title>Dynamic Parameter Tuning Interface · Group 04</title>
 <style>
 :root{
-  --green:#0EE071; --blue:#3777FF; --pink:#FF009C; --yellow:#F6DA00; --orange:#FF4011;
+  --green:#9cc29a; --blue:#c51b7d; --pink:#c51b7d; --yellow:#e9a3c9; --orange:#8b0000;
   --ink:#000; --ink2:#4d4d4d; --ink3:#767676; --line:#d9d9d9; --soft:#f4f4f4; --bg:#fff;
 }
 *{box-sizing:border-box}
@@ -105,7 +105,7 @@ table.plain{border-spacing:0}
 table.plain th{border-bottom:1.5px solid var(--ink);padding:6px 8px}
 table.plain td{border-bottom:1px solid var(--line);padding:7px 8px}
 table.plain tr.me td{background:var(--soft);font-weight:700}
-table.plain tr.tg td{background:#eafff3}
+table.plain tr.tg td{background:#e6f0e5}
 .bar{display:inline-block;height:9px;background:var(--ink);vertical-align:middle;margin-right:6px}
 .scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:10px}
 .scale i{height:10px;width:140px;display:inline-block}
@@ -229,7 +229,7 @@ footer span:last-child{margin-left:auto}
 #floorplan{width:100%;height:auto;display:block;user-select:none}
 .fp-room{cursor:pointer}
 .fp-room rect.bg{fill:#fff;stroke:#000;stroke-width:1.5}
-.fp-room:hover rect.bg,.fp-room:focus-visible rect.bg{fill:#eafff3}
+.fp-room:hover rect.bg,.fp-room:focus-visible rect.bg{fill:#e6f0e5}
 .fp-room:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 #svcHeat thead th:nth-child(n+3){cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .r3{position:fixed;inset:0;z-index:1000;background:#f4f4f4;overflow:hidden;touch-action:none}
@@ -5118,9 +5118,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = { FEATS, N
 const $ = s => document.querySelector(s);
 const SHORT = ["Monthly value (€)", "Tenure (months)", "Renewals", "Visits per week", "Plan utilisation", "Days since last visit", "Services used", "Meeting room h / month", "Event space h / month", "Guest passes / month"];
 const SEG = DATA.segOrder;
-const SEG_COL = { "Dormant Payers": "#3777FF", "Daily Office Users": "#09B25A", "Flexible Regulars": "#C99700", "Power Users": "#0097A7", "Guest Hosts": "#FF009C", "Event Users": "#7A3FE0", "Early Leavers": "#FF4011" };
-const EXTRA_COL = ["#9A5B2E", "#5F6B7A"];
-const PAL = ["#3777FF", "#FF4011", "#09B25A", "#FF009C", "#C99700", "#7A3FE0", "#0097A7", "#9A5B2E"];
+const SEG_COL = { "Dormant Payers": "#e9a3c9", "Daily Office Users": "#1f5c1f", "Flexible Regulars": "#9cc29a", "Power Users": "#8b0000", "Guest Hosts": "#5aae61", "Event Users": "#f4a582", "Early Leavers": "#c51b7d" };
+const EXTRA_COL = ["#9a9a9a", "#4d4d4d"];
+const PAL = ["#1f5c1f", "#c51b7d", "#9cc29a", "#e9a3c9", "#5aae61", "#f4a582", "#9a9a9a", "#4d4d4d"];
 const COLS = FEATS.map(f => DATA.X[f]);
 const DEF = { mode: "merged", kV: 4, kE: 4, kS: 4, finalK: 6, thr: 0.01, set: "all", k: 6, metric: "euclidean", log: true, scale: "zscore", anom: false, seed: 42, nInit: 10 };
 const S = Object.assign({ camp: "react", tl: "count" }, DEF);
@@ -5140,9 +5140,10 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[
 const css = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const DIV_LO = [230, 0, 140], DIV_MID = [242, 242, 242], DIV_HI = [11, 168, 79];
+const DIV_LO = [197, 27, 125], DIV_MID = [255, 255, 255], DIV_HI = [31, 92, 31];
 const divColor = z => { const t = Math.max(-1, Math.min(1, z / 2)); return css(t < 0 ? mix(DIV_MID, DIV_LO, -t) : mix(DIV_MID, DIV_HI, t)); };
-const SEQ_LO = [244, 247, 255], SEQ_HI = [26, 72, 200];
+const SEQ_LO = [251, 227, 239], SEQ_MID = [156, 194, 154], SEQ_HI = [31, 92, 31];
+const seqRgb = v => { v = clamp01(v); return v < 0.5 ? mix(SEQ_LO, SEQ_MID, 2 * v) : mix(SEQ_MID, SEQ_HI, 2 * v - 1); };
 
 /* ---------- tooltip ---------- */
 const tip = $("#tip");
@@ -5277,7 +5278,7 @@ function compute() {
     const pool = [...EXTRA_COL, ...SEG.map(s => SEG_COL[s])].filter(c => !usedCol.has(c));
     order.forEach(c => { if (!g[c].color) g[c].color = pool.shift() || "#555555"; });
   } else for (let c = 0; c < k; c++) { g[c].name = PERSP[key].prefix + (c + 1); g[c].color = PAL[c]; }
-  if (!S.anom) { g[k].name = "Power Users (anomalies)"; g[k].color = "#111111"; }
+  if (!S.anom) { g[k].name = "Power Users (anomalies)"; g[k].color = "#8b0000"; }
   const disp = named ? [...g].sort((a, b) => b.ltv - a.ltv) : [...g];
   let no = 0; disp.forEach(q => { if (!q.extra) q.no = named ? ++no : q.id + 1; q.tag = q.extra ? "" : named ? String(q.no) : q.name; q.rgb = hexRgb(q.color); });
 
@@ -5412,7 +5413,7 @@ function lineChart(svg, pts, curX, yMax, name, xName) {
   if (ok.length > 1) h += `<polyline fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" points="${ok.map(p => sx(p.x) + "," + sy(p.y)).join(" ")}"/>`;
   ok.forEach(p => {
     const x = sx(p.x), y = sy(p.y);
-    if (p.x === curX) h += `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ph}" stroke="#000" stroke-dasharray="3 3"/><rect x="${x - 6.5}" y="${y - 6.5}" width="13" height="13" fill="#3777FF" stroke="#fff" stroke-width="2"/><text x="${Math.min(W - Rm - 12, Math.max(L + 12, x))}" y="${Math.max(13, y - 12)}" font-size="13.5" font-weight="700" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">${p.y.toFixed(2)}</text>`;
+    if (p.x === curX) h += `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ph}" stroke="#000" stroke-dasharray="3 3"/><rect x="${x - 6.5}" y="${y - 6.5}" width="13" height="13" fill="#c51b7d" stroke="#fff" stroke-width="2"/><text x="${Math.min(W - Rm - 12, Math.max(L + 12, x))}" y="${Math.max(13, y - 12)}" font-size="13.5" font-weight="700" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">${p.y.toFixed(2)}</text>`;
     else h += `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#000" stroke-width="2"/>`;
     h += `<rect x="${x - pw / 12}" y="${T}" width="${pw / 6}" height="${ph}" fill="transparent" data-tip="${esc(`<b>${p.x} ${p.x === curX ? "(current)" : ""}</b><br>${name}: ${p.y.toFixed(2)}`)}"/>`;
   });
@@ -5423,7 +5424,7 @@ function renderCurve(R) {
   const base = [R.P.key, S.mode, merged ? [S.kV, S.kE, S.kS, S.thr].join(",") : S.set, S.metric, S.seed, S.nInit].join("|");
   $("#kcTitle").textContent = merged ? "How many final segments?" : "How many clusters?";
   $("#kcSub").textContent = merged ? "The merge is cut at 2 to 8 segments, everything else as set on the left" : `k-means with k = 2 to 8 on ${PERSP[S.set].name.toLowerCase()}, everything else as set on the left`;
-  $("#kcFoot").innerHTML = R.note ? `<b>${esc(R.note)}</b>` : "The blue square is the current setting. A higher value is better in both charts.";
+  $("#kcFoot").innerHTML = R.note ? `<b>${esc(R.note)}</b>` : "The pink square is the current setting. A higher value is better in both charts.";
   const pts = new Array(9).fill(null), cur = R.k;
   const draw = () => {
     const r = pts.map((p, x) => p && { x, y: p.r2 }), s = pts.map((p, x) => p && { x, y: Math.max(0, p.sil) });
@@ -5453,7 +5454,7 @@ function renderProfile(R) {
   const cl = R.disp.filter(q => !q.extra);
   let h = `<thead><tr><th>Cluster</th><th>Members</th>${R.cols.map(j => `<th>${SHORT[j]}</th>`).join("")}</tr></thead><tbody>`;
   cl.forEach(q => {
-    h += `<tr>${nameCell(q, R)}<td>${int(q.n)}</td>` + R.cols.map(j => `<td class="c" style="background:${divColor(q.z[j])}" data-tip="${esc(`<b>${q.name}</b><br>${SHORT[j]}: ${unit(q.raw[j])}<br>${q.z[j] >= 0 ? "+" : "−"}${Math.abs(q.z[j]).toFixed(2)} standard deviations from the mean`)}">${unit(q.raw[j])}</td>`).join("") + "</tr>";
+    h += `<tr>${nameCell(q, R)}<td>${int(q.n)}</td>` + R.cols.map(j => `<td class="c" style="background:${divColor(q.z[j])};color:${Math.abs(q.z[j]) > 1.3 ? "#fff" : "#000"}" data-tip="${esc(`<b>${q.name}</b><br>${SHORT[j]}: ${unit(q.raw[j])}<br>${q.z[j] >= 0 ? "+" : "−"}${Math.abs(q.z[j]).toFixed(2)} standard deviations from the mean`)}">${unit(q.raw[j])}</td>`).join("") + "</tr>";
   });
   const all = new Float64Array(NF); let n = 0; cl.forEach(q => { n += q.n; for (let j = 0; j < NF; j++) all[j] += q.raw[j] * q.n; });
   h += `<tr><td class="name">All clustered members</td><td>${int(n)}</td>${R.cols.map(j => `<td class="c" style="background:${divColor(0)}">${unit(all[j] / n)}</td>`).join("")}</tr></tbody>`;
@@ -5466,7 +5467,7 @@ function renderCrosstab(R) {
   let h = `<thead><tr><th>Notebook</th>${cl.map(q => `<th style="text-align:center" data-tip="${esc(q.name)}"><span class="sw" style="background:${q.color};margin-right:4px"></span>${esc(q.tag)}</th>`).join("")}</tr></thead><tbody>`;
   R.rowNames.forEach((nm, r) => {
     const tot = R.ct[r].reduce((s, v) => s + v, 0) || 1;
-    h += `<tr><td class="name">${esc(nm)}</td>` + cl.map(q => { const v = R.ct[r][q.id] / tot, c = mix(SEQ_LO, SEQ_HI, v); return `<td class="c" style="background:${css(c)};color:${v > 0.5 ? "#fff" : "#000"}" data-tip="${esc(`${pct(v)} of the notebook's <b>${nm}</b> (${int(R.ct[r][q.id])} of ${int(tot)} members) are now in <b>${q.name}</b>`)}">${v >= 0.005 ? Math.round(100 * v) : ""}</td>`; }).join("") + "</tr>";
+    h += `<tr><td class="name">${esc(nm)}</td>` + cl.map(q => { const v = R.ct[r][q.id] / tot, c = seqRgb(v); return `<td class="c" style="background:${css(c)};color:${v > 0.65 ? "#fff" : "#000"}" data-tip="${esc(`${pct(v)} of the notebook's <b>${nm}</b> (${int(R.ct[r][q.id])} of ${int(tot)} members) are now in <b>${q.name}</b>`)}">${v >= 0.005 ? Math.round(100 * v) : ""}</td>`; }).join("") + "</tr>";
   });
   $("#crosstab").innerHTML = h + "</tbody>";
   $("#ctSub").textContent = R.named ? "Rows = final segments of the notebook, columns = current clusters, numbers = % of the row" : `Rows = ${PERSP[R.key].name} clusters of the notebook, columns = current clusters, numbers = % of the row`;
@@ -5527,7 +5528,7 @@ function renderSaved() {
   let h = `<thead><tr><th>Configuration</th><th>k</th><th>R²</th><th>Silhouette</th><th>ARI</th><th style="text-align:left">Target</th><th>Contacted</th><th>${S.camp === "react" ? "Risk reached" : "Revenue reached"}</th><th style="text-align:left">Net impact</th><th></th></tr></thead><tbody>`;
   rows.forEach(({ s, i }, n) => {
     const r = res[n];
-    h += `<tr class="${i < 0 ? "me" : ""}"><td class="name" style="white-space:normal;min-width:130px">${esc(s.label)}</td><td>${s.k}</td><td>${s.r2.toFixed(2)}</td><td>${s.sil.toFixed(2)}</td><td>${s.ari.toFixed(2)}</td><td style="text-align:left;white-space:normal">${esc(s.targets[S.camp].map(t => s.groups[t].name).join(", ") || "none")}</td><td>${int(r.contacted)}</td><td>${pct(r.coverage)}</td><td style="text-align:left"><span class="bar" style="width:${Math.round(44 * Math.abs(r.net) / mx)}px;background:${r.net < 0 ? "#FF4011" : "#000"}"></span>${eur(r.net)}</td><td>${i > 0 ? `<button type="button" class="rm" data-i="${i}" aria-label="Remove this configuration" data-tip="Remove">×</button>` : ""}</td></tr>`;
+    h += `<tr class="${i < 0 ? "me" : ""}"><td class="name" style="white-space:normal;min-width:130px">${esc(s.label)}</td><td>${s.k}</td><td>${s.r2.toFixed(2)}</td><td>${s.sil.toFixed(2)}</td><td>${s.ari.toFixed(2)}</td><td style="text-align:left;white-space:normal">${esc(s.targets[S.camp].map(t => s.groups[t].name).join(", ") || "none")}</td><td>${int(r.contacted)}</td><td>${pct(r.coverage)}</td><td style="text-align:left"><span class="bar" style="width:${Math.round(44 * Math.abs(r.net) / mx)}px;background:${r.net < 0 ? "#c51b7d" : "#000"}"></span>${eur(r.net)}</td><td>${i > 0 ? `<button type="button" class="rm" data-i="${i}" aria-label="Remove this configuration" data-tip="Remove">×</button>` : ""}</td></tr>`;
   });
   const el = $("#saved"); el.innerHTML = h + "</tbody>";
   el.querySelectorAll(".rm").forEach(b => b.addEventListener("click", () => { SAVED.splice(+b.dataset.i, 1); renderSaved(); }));
@@ -5607,7 +5608,7 @@ function fillSelect(el, opts, cur) {
   el.innerHTML = opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join(""); el.value = cur;
   return cur;
 }
-const seqCell = (v, tipHtml) => `<td class="c" style="background:${css(mix(SEQ_LO, SEQ_HI, v))};color:${v > 0.5 ? "#fff" : "#000"}" data-tip="${esc(tipHtml)}">${Math.round(100 * v)}</td>`;
+const seqCell = (v, tipHtml) => `<td class="c" style="background:${css(seqRgb(v))};color:${v > 0.65 ? "#fff" : "#000"}" data-tip="${esc(tipHtml)}">${Math.round(100 * v)}</td>`;
 function renderServices(R) {
   let h = `<thead><tr><th>Cluster</th><th>Members</th>${SVC.map(s => `<th>${s}</th>`).join("")}</tr></thead><tbody>`;
   const tot = new Float64Array(NS); let n = 0;
@@ -5620,7 +5621,7 @@ function renderServices(R) {
 }
 function dumbbell(u, o, lo, hi, f, label) {
   const W = 180, H = 22, x0 = 44, x1 = 136, sx = v => x0 + Math.max(0, Math.min(1, (v - lo) / ((hi - lo) || 1))) * (x1 - x0), xu = sx(u), xo = sx(o), uLeft = u <= o;
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line x1="${x0}" x2="${x1}" y1="11" y2="11" stroke="#e3e3e3"/><line x1="${xu}" x2="${xo}" y1="11" y2="11" stroke="#000" stroke-width="2"/><circle cx="${xo}" cy="11" r="4.5" fill="#fff" stroke="#000" stroke-width="2"/><rect x="${xu - 5}" y="6" width="10" height="10" fill="#3777FF" stroke="#fff" stroke-width="1.5"/><text x="${Math.min(xu, xo) - 9}" y="15" font-size="11" text-anchor="end" font-weight="${uLeft ? 700 : 400}">${f(uLeft ? u : o)}</text><text x="${Math.max(xu, xo) + 9}" y="15" font-size="11" font-weight="${uLeft ? 400 : 700}">${f(uLeft ? o : u)}</text></svg>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line x1="${x0}" x2="${x1}" y1="11" y2="11" stroke="#e3e3e3"/><line x1="${xu}" x2="${xo}" y1="11" y2="11" stroke="#000" stroke-width="2"/><circle cx="${xo}" cy="11" r="4.5" fill="#fff" stroke="#000" stroke-width="2"/><rect x="${xu - 5}" y="6" width="10" height="10" fill="#c51b7d" stroke="#fff" stroke-width="1.5"/><text x="${Math.min(xu, xo) - 9}" y="15" font-size="11" text-anchor="end" font-weight="${uLeft ? 700 : 400}">${f(uLeft ? u : o)}</text><text x="${Math.max(xu, xo) + 9}" y="15" font-size="11" font-weight="${uLeft ? 400 : 700}">${f(uLeft ? o : u)}</text></svg>`;
 }
 function renderRetention(R) {
   UIS.ret = fillSelect($("#retScope"), [["all", "All members"]].concat(R.disp.map(q => [q.name, q.name])), UIS.ret);
@@ -5658,7 +5659,7 @@ $("#wiSvc").addEventListener("change", e => { UIS.wiSvc = +e.target.value; rende
 /* ---------- target groups ---------- */
 const BUST = ["....####....", "...######...", "...######...", "...######...", "....####....", ".....##.....", "..########..", ".##########.", "############", "############", "############", "############"];
 function avatarSvg(q) {
-  const fg = q.color === "#111111" ? "#fff" : "#000", bg = fg === "#fff" ? "#000" : "#fff";
+  const fg = (c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] < 110)(hexRgb(q.color)) ? "#fff" : "#000", bg = fg === "#fff" ? "#000" : "#fff";
   let h = `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" role="img" aria-label="Pixel figure for ${esc(q.name)}"><rect width="12" height="12" fill="${q.color}"/>`;
   BUST.forEach((r, y) => { for (let x = 0; x < 12; x++) if (r[x] === "#") h += `<rect x="${x}" y="${y}" width="1" height="1" fill="${fg}"/>`; });
   if (q.raw[3] >= 3) h += `<rect x="3" y="8" width="6" height="4" fill="${bg}"/><rect x="4" y="9" width="4" height="2" fill="${q.color}"/>`;
@@ -5667,7 +5668,7 @@ function avatarSvg(q) {
 }
 function topCat(counts, cats, n) { let b = 0; for (let i = 1; i < counts.length; i++) if (counts[i] > counts[b]) b = i; return { name: cats[b], share: counts[b] / Math.max(n, 1) }; }
 function stackBar(counts, labels, n) {
-  return `<div class="stackbar">` + labels.map((l, i) => { const v = counts[i] / Math.max(n, 1), t = labels.length > 1 ? i / (labels.length - 1) : 0, c = mix([214, 226, 255], [20, 58, 170], t); return v > 0 ? `<span style="flex:${Math.max(v, 0.004)};background:${css(c)};color:${t > 0.45 ? "#fff" : "#000"}" data-tip="${esc(`${l}: ${pct(v)} (${int(counts[i])} members)`)}">${(l.length + 5) * 5.8 <= v * 290 ? esc(l) + " " + pct(v) : v * 290 >= 26 ? pct(v) : ""}</span>` : ""; }).join("") + "</div>";
+  return `<div class="stackbar">` + labels.map((l, i) => { const v = counts[i] / Math.max(n, 1), t = labels.length > 1 ? i / (labels.length - 1) : 0, c = seqRgb(0.15 + 0.85 * t); return v > 0 ? `<span style="flex:${Math.max(v, 0.004)};background:${css(c)};color:${0.15 + 0.85 * t > 0.65 ? "#fff" : "#000"}" data-tip="${esc(`${l}: ${pct(v)} (${int(counts[i])} members)`)}">${(l.length + 5) * 5.8 <= v * 290 ? esc(l) + " " + pct(v) : v * 290 >= 26 ? pct(v) : ""}</span>` : ""; }).join("") + "</div>";
 }
 function renderPersonas(R) {
   const tot = R.g.reduce((s, q) => s + q.n, 0);
@@ -5794,7 +5795,7 @@ function renderDendro(R) {
   niceTicks(0, hMax, 7).forEach(v => { h += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${T - 6}" y2="${T + m * rowH}" stroke="${v ? "#eeeeee" : "#bdbdbd"}"/><text x="${sx(v)}" y="${T + m * rowH + 17}" font-size="12" fill="#666" text-anchor="middle">${+v.toFixed(1)}</text>`; });
   h += `<text x="${L + (W - L - Rm) / 2}" y="${H - 6}" font-size="12.5" fill="#333" text-anchor="middle">Distance of the merge (ward)</text>`;
   Z.forEach((z, i) => {
-    const below = z.h < cutH, col = below ? R.g[cut[rep[m + i]]].color : "#8a8a8a";
+    const below = z.h < cutH, col = below ? R.g[cut[rep[m + i]]].color : "#9a9a9a";
     h += `<path d="M${sx(xh[z.a])} ${y[z.a]}H${sx(z.h)}V${y[z.b]}H${sx(xh[z.b])}" fill="none" stroke="${col}" stroke-width="${below ? 3 : 1.5}" stroke-linejoin="round"/>`;
   });
   order.forEach(leaf => {
@@ -5886,7 +5887,7 @@ function renderStab() {
   [0, 0.25, 0.5, 0.75, 1].forEach(v => { h += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${yAx}" y2="${yAx + 5}" stroke="#bdbdbd"/><text x="${sx(v)}" y="${yAx + 19}" font-size="12" fill="#666" text-anchor="middle">${v}</text>`; });
   h += `<text x="${W / 2}" y="127" font-size="12" fill="#333" text-anchor="middle">Agreement with the current clusters (ARI)</text>`;
   const stack = {};
-  ST.runs.forEach(r => { const b = Math.round(sx(r.ari) / 9), lvl = stack[b] = (stack[b] || 0) + 1; h += `<circle cx="${sx(r.ari)}" cy="${yAx - 9 - (lvl - 1) * 11}" r="5" fill="#3777FF" stroke="#fff" stroke-width="1.5" data-tip="${esc(`Half ${r.no}: ARI ${r.ari.toFixed(2)}, R² ${r.r2.toFixed(2)}, ${r.k} clusters`)}"/>`; });
+  ST.runs.forEach(r => { const b = Math.round(sx(r.ari) / 9), lvl = stack[b] = (stack[b] || 0) + 1; h += `<circle cx="${sx(r.ari)}" cy="${yAx - 9 - (lvl - 1) * 11}" r="5" fill="#c51b7d" stroke="#fff" stroke-width="1.5" data-tip="${esc(`Half ${r.no}: ARI ${r.ari.toFixed(2)}, R² ${r.r2.toFixed(2)}, ${r.k} clusters`)}"/>`; });
   if (ST.runs.length) { const mean = ST.runs.reduce((s, r) => s + r.ari, 0) / ST.runs.length; h += `<line x1="${sx(mean)}" x2="${sx(mean)}" y1="14" y2="${yAx}" stroke="#000" stroke-width="2"/><text x="${Math.min(W - 60, Math.max(60, sx(mean)))}" y="10" font-size="12" font-weight="700" text-anchor="middle">mean ${mean.toFixed(2)}</text>`; }
   $("#stab").innerHTML = h;
   const info = $("#stabInfo"), n = ST.runs.length;
@@ -5974,7 +5975,7 @@ function renderSimOut(R) {
 
 /* ---------- 3D rooms ---------- */
 /* One room per service and the coffee bar in the middle. Every room is generated from the clusters of the current setting (CUR). */
-const ROOM_COL = { "Daily Office Users": "#1f5c1f", "Flexible Regulars": "#9cc29a", "Dormant Payers": "#e9a3c9", "Early Leavers": "#c51b7d", "Power Users": "#8b0000", "Guest Hosts": "#5aae61", "Event Users": "#f4a582" };
+const ROOM_COL = SEG_COL;
 const GUEST_COL = "#9a9a9a";
 const ROOMS = [
   { key: "coffee", name: "Coffee bar", svc: -1, verb: "are in the building on an average day" },
